@@ -28,3 +28,5 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+- src/racer holds the imported pixel racer game verbatim with @ts-nocheck; it is loaded client-only from src/routes/index.tsx because it needs the canvas/window.

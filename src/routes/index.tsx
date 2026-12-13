@@ -1,23 +1,44 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { useEffect, useRef } from "react";
 
-// The home route ships no og:image, so serve-time hosting can inject the
-// project's social preview (explicit og:image or latest screenshot).
 export const Route = createFileRoute("/")({
+  head: () => ({
+    meta: [
+      { title: "Kaze GT-17 — Pixel Racer" },
+      { name: "description", content: "A pixel-art sprite-stacked racing game." },
+    ],
+  }),
   component: Index,
 });
 
-// IMPORTANT: Replace this placeholder. See ./README.md for routing conventions.
 function Index() {
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    let game: { destroy: () => void } | undefined;
+    let cancelled = false;
+    let raf = 0;
+    import("@/racer/game/renderer").then(({ PixelRacerGame }) => {
+      if (cancelled) return;
+      raf = requestAnimationFrame(() => {
+        game = new PixelRacerGame(canvas);
+      });
+    });
+    return () => {
+      cancelled = true;
+      cancelAnimationFrame(raf);
+      game?.destroy();
+    };
+  }, []);
+
   return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
-    >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
-      />
-    </div>
+    <canvas
+      ref={canvasRef}
+      tabIndex={0}
+      aria-label="Kaze GT-17. Drive with WASD, arrow keys, or hold and drag. Hold Space, Shift or a second finger to drift. Tab or tap the minimap to expand it. R resets the car. M mutes the sound."
+      className="pixelated fixed inset-0 block h-full w-full touch-none outline-hidden"
+    />
   );
 }

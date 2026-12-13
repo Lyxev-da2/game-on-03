@@ -154,3 +154,16 @@
     color: var(--color-foreground);
   }
 }
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background-color: #0f2a4a;
+  user-select: none;
+}
+
+.pixelated {
+  image-rendering: pixelated;
+}
